@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Math Stack V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-gray-900 text-white overflow-hidden select-none">
+    <div id="app" class="h-screen w-screen flex flex-col items-center justify-center">
+        <!-- HUD Layer -->
+        <div id="hud-layer" class="w-full max-w-md px-2 py-2 flex justify-between items-start mb-1 z-10">
+            <!-- 由 HUDView.js 填充 -->
+        </div>
+
+        <!-- Game Layer -->
+        <div id="game-container" class="relative bg-gray-800 rounded-lg border-2 border-gray-700 shadow-2xl overflow-hidden flex-shrink-0 p-1">
+            <div id="game-grid" class="relative">
+                <!-- 由 GridView.js 填充 -->
+            </div>
+            <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        </div>
+        
+        <!-- Controls Hint -->
+        <div class="mt-4 text-gray-400 text-xs text-center max-w-sm">
+            <p>超时未消除 <span class="text-red-500 font-bold">-100 分</span> | 屏幕任务 <span class="text-green-400">保证有解</span></p>
+        </div>
+    </div>
+    
+    <!-- 入口文件 -->
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
