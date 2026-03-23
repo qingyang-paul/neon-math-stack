@@ -14,19 +14,19 @@ export class MatchSystem {
         const cell = this.grid.getCell(r, c);
         if (!cell) return;
 
-        // 取消选择
+        // Deselect
         if (this.selectedBlock && this.selectedBlock.r === r && this.selectedBlock.c === c) {
             this.deselect();
             return;
         }
 
-        // 第一次选择
+        // First selection
         if (!this.selectedBlock) {
             this.select(r, c);
             return;
         }
 
-        // 判定相邻
+        // Check adjacency
         const dr = Math.abs(this.selectedBlock.r - r);
         const dc = Math.abs(this.selectedBlock.c - c);
         
@@ -40,9 +40,9 @@ export class MatchSystem {
 
     select(r, c) {
         this.selectedBlock = {r, c};
-        // 实际上这需要通知 View 高亮，我们简单通过直接操作 DOM 或 Event
-        // 既然我们有 GridView，我们可以通过 id 查找 DOM 添加 class
-        // 但为了解耦，发个事件
+        // This should notify the View to highlight; we do it simply by directly manipulating DOM or emitting an event
+        // Since we have GridView, we can find DOM by id and add a class
+        // But for decoupling, emit an event
         const cell = this.grid.getCell(r, c);
         document.querySelector(`[data-id="${cell.id}"]`).classList.add('selected');
     }
@@ -107,9 +107,9 @@ export class MatchSystem {
             // Wait for visual effect then apply gravity
             setTimeout(() => {
                 this.grid.applyGravity();
-                this.eventBus.emit('MATCH_SUCCESS_GRAVITY_DONE'); // 通知 View 重绘
-                // 这里为了简单，直接全部重绘
-                // 在 Main.js 中监听这个事件并调用 view.render()
+                this.eventBus.emit('MATCH_SUCCESS_GRAVITY_DONE'); // Notify View to redraw
+                // For simplicity, redraw everything directly
+                // Listen to this event in Main.js and call view.render()
             }, 350);
 
         } else {

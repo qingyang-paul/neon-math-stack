@@ -12,7 +12,7 @@ export class SpawningSystem {
     }
 
     fillInitialLayers() {
-        // 填充底部两层
+        // Fill the bottom two layers
         for (let r = this.grid.rows - 2; r < this.grid.rows; r++) {
             for (let c = 0; c < this.grid.cols; c++) {
                 this.spawnAt(r, c, Utils.randomInt(1, 9));
@@ -43,13 +43,13 @@ export class SpawningSystem {
         this.eventBus.emit('BLOCK_SPAWNED', block);
     }
 
-    // 智能掉落算法 5.0
+    // Smart spawning algorithm 5.0
     spawn() {
         let candidates = [];
         const now = performance.now();
         const isIdle = (now - this.score.lastActionTime) > 4000;
 
-        // 1. 扫描每一列寻找解法
+        // 1. Scan each column to find solutions
         for (let c = 0; c < this.grid.cols; c++) {
             let topRow = -1;
             for (let r = 0; r < this.grid.rows; r++) {
@@ -58,18 +58,18 @@ export class SpawningSystem {
                     break;
                 }
             }
-            
-            if (topRow === 0) continue; // 满列跳过
+
+            if (topRow === 0) continue; // Skip full columns
 
             if (topRow !== -1) {
-                // 有方块，寻找垂直解
+                // Has blocks, find vertical solutions
                 const topVal = this.grid.getCell(topRow, c).value;
                 this.score.targets.forEach(t => {
                     const sols = Utils.getSolutionValues(t.value, topVal);
                     sols.forEach(s => candidates.push({ col: c, val: s.val, type: s.type }));
                 });
             } else {
-                // 空列逻辑
+                // Empty column logic
                 let added = false;
                 const landingRow = this.grid.rows - 1;
                 const neighbors = [];
@@ -99,10 +99,10 @@ export class SpawningSystem {
             if (complex.length > 0) candidates = complex;
         }
 
-        // 2. 决策：高度均衡 + 智能
+        // 2. Decision: height balance + intelligence
         let finalCol, finalVal;
-        
-        // 按列分组
+
+        // Group by column
         const colsMap = {};
         candidates.forEach(cand => {
             if(!colsMap[cand.col]) colsMap[cand.col] = [];
@@ -113,7 +113,7 @@ export class SpawningSystem {
         const smartChance = isIdle ? 0.95 : 0.85;
 
         if (validCols.length > 0 && Math.random() < smartChance) {
-            // 选最矮的列
+            // Choose the shortest column
             validCols.sort((a, b) => this.grid.getColumnHeight(parseInt(a)) - this.grid.getColumnHeight(parseInt(b)));
             const chosenCol = validCols[0];
             const vals = colsMap[chosenCol];
@@ -122,24 +122,24 @@ export class SpawningSystem {
         } else {
             // Fallback
             finalCol = Math.floor(Math.random() * this.grid.cols);
-            // 简单的防止死局检查略
+            // Simple deadlock prevention check (skipped)
             finalVal = Utils.randomInt(1, 9);
         }
 
-        // 安全检查
+        // Safety check
         if (this.grid.getCell(0, finalCol) !== null) {
             this.eventBus.emit('GAME_OVER');
             return;
         }
 
-        // 放置方块：先找到物理落点
+        // Place block: first find the physical landing point
         let targetRow = 0;
         while (targetRow < this.grid.rows - 1 && this.grid.getCell(targetRow + 1, finalCol) === null) {
             targetRow++;
         }
-        
-        // 我们直接设置到最终位置，让 GridView 处理动画（如果需要）
-        // 在这里我们简化为直接生成
+
+        // We set directly to the final position, letting GridView handle animation (if needed)
+        // Here we simplify to direct generation
         this.spawnAt(targetRow, finalCol, finalVal);
     }
 }

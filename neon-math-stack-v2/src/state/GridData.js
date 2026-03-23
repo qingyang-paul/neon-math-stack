@@ -30,18 +30,18 @@ export class GridData {
         return 0;
     }
 
-    // 重力逻辑：只处理数据移动
+    // Gravity logic: only handles data movement
     applyGravity() {
         for (let c = 0; c < this.cols; c++) {
             let blocks = [];
             for (let r = 0; r < this.rows; r++) {
                 if (this.grid[r][c] !== null) blocks.push(this.grid[r][c]);
             }
-            
-            // 清空列
+
+            // Clear column
             for (let r = 0; r < this.rows; r++) this.grid[r][c] = null;
 
-            // 重新填充
+            // Refill
             for (let i = 0; i < blocks.length; i++) {
                 const block = blocks[i];
                 const newRow = this.rows - 1 - (blocks.length - 1 - i);

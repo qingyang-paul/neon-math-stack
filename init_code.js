@@ -1,13 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
-// 项目根目录名称
+// Project root directory name
 const ROOT_DIR = 'neon-math-stack-v2';
 
-// === 文件内容定义 ===
+// === File content definitions ===
 
 const FILE_INDEX_HTML = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,29 +19,29 @@ const FILE_INDEX_HTML = `<!DOCTYPE html>
     <div id="app" class="h-screen w-screen flex flex-col items-center justify-center">
         <!-- HUD Layer -->
         <div id="hud-layer" class="w-full max-w-md px-2 py-2 flex justify-between items-start mb-1 z-10">
-            <!-- 由 HUDView.js 填充 -->
+            <!-- Populated by HUDView.js -->
         </div>
 
         <!-- Game Layer -->
         <div id="game-container" class="relative bg-gray-800 rounded-lg border-2 border-gray-700 shadow-2xl overflow-hidden flex-shrink-0 p-1">
             <div id="game-grid" class="relative">
-                <!-- 由 GridView.js 填充 -->
+                <!-- Populated by GridView.js -->
             </div>
             <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
         </div>
-        
+
         <!-- Controls Hint -->
         <div class="mt-4 text-gray-400 text-xs text-center max-w-sm">
-            <p>超时未消除 <span class="text-red-500 font-bold">-100 分</span> | 屏幕任务 <span class="text-green-400">保证有解</span></p>
+            <p>Timeout without clearing <span class="text-red-500 font-bold">-100 pts</span> | Screen tasks <span class="text-green-400">guaranteed solvable</span></p>
         </div>
     </div>
-    
-    <!-- 入口文件 -->
+
+    <!-- Entry file -->
     <script type="module" src="./src/main.js"></script>
 </body>
 </html>`;
 
-const FILE_STYLE_CSS = `/* 全局样式与自定义动画 */
+const FILE_STYLE_CSS = `/* Global styles and custom animations */
 body {
     font-family: 'Roboto Mono', monospace;
     touch-action: none;
@@ -251,7 +251,7 @@ const FILE_UTILS_JS = `export const Utils = {
         return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
     },
 
-    // 核心工具：获取所有可能的运算结果
+    // Core utility: get all possible operation results
     getAllPossibleSolutions(gridData) {
         const ops = new Set();
         const rows = gridData.rows;
@@ -284,7 +284,7 @@ const FILE_UTILS_JS = `export const Utils = {
         return ops;
     },
 
-    // 计算某个数值和基准值能组成的解
+    // Calculate the solutions that a value and a base value can form
     getSolutionValues(target, baseVal) {
         const solutions = []; 
         let x = target - baseVal;
@@ -343,7 +343,7 @@ const FILE_CORE_INPUT_JS = `export class InputManager {
     }
 
     bindEvents() {
-        // 使用事件委托
+        // Use event delegation
         this.container.addEventListener('click', (e) => {
             const block = e.target.closest('.block');
             if (block && block.dataset.row && block.dataset.col) {
@@ -404,18 +404,18 @@ export class GridData {
         return 0;
     }
 
-    // 重力逻辑：只处理数据移动
+    // Gravity logic: only handles data movement
     applyGravity() {
         for (let c = 0; c < this.cols; c++) {
             let blocks = [];
             for (let r = 0; r < this.rows; r++) {
                 if (this.grid[r][c] !== null) blocks.push(this.grid[r][c]);
             }
-            
-            // 清空列
+
+            // Clear column
             for (let r = 0; r < this.rows; r++) this.grid[r][c] = null;
 
-            // 重新填充
+            // Refill
             for (let i = 0; i < blocks.length; i++) {
                 const block = blocks[i];
                 const newRow = this.rows - 1 - (blocks.length - 1 - i);
@@ -458,7 +458,7 @@ export class SpawningSystem {
     }
 
     fillInitialLayers() {
-        // 填充底部两层
+        // Fill the bottom two layers
         for (let r = this.grid.rows - 2; r < this.grid.rows; r++) {
             for (let c = 0; c < this.grid.cols; c++) {
                 this.spawnAt(r, c, Utils.randomInt(1, 9));
@@ -489,13 +489,13 @@ export class SpawningSystem {
         this.eventBus.emit('BLOCK_SPAWNED', block);
     }
 
-    // 智能掉落算法 5.0
+    // Smart spawning algorithm 5.0
     spawn() {
         let candidates = [];
         const now = performance.now();
         const isIdle = (now - this.score.lastActionTime) > 4000;
 
-        // 1. 扫描每一列寻找解法
+        // 1. Scan each column to find solutions
         for (let c = 0; c < this.grid.cols; c++) {
             let topRow = -1;
             for (let r = 0; r < this.grid.rows; r++) {
@@ -504,18 +504,18 @@ export class SpawningSystem {
                     break;
                 }
             }
-            
-            if (topRow === 0) continue; // 满列跳过
+
+            if (topRow === 0) continue; // Skip full columns
 
             if (topRow !== -1) {
-                // 有方块，寻找垂直解
+                // Has blocks, find vertical solutions
                 const topVal = this.grid.getCell(topRow, c).value;
                 this.score.targets.forEach(t => {
                     const sols = Utils.getSolutionValues(t.value, topVal);
                     sols.forEach(s => candidates.push({ col: c, val: s.val, type: s.type }));
                 });
             } else {
-                // 空列逻辑
+                // Empty column logic
                 let added = false;
                 const landingRow = this.grid.rows - 1;
                 const neighbors = [];
@@ -545,10 +545,10 @@ export class SpawningSystem {
             if (complex.length > 0) candidates = complex;
         }
 
-        // 2. 决策：高度均衡 + 智能
+        // 2. Decision: height balance + intelligence
         let finalCol, finalVal;
-        
-        // 按列分组
+
+        // Group by column
         const colsMap = {};
         candidates.forEach(cand => {
             if(!colsMap[cand.col]) colsMap[cand.col] = [];
@@ -559,7 +559,7 @@ export class SpawningSystem {
         const smartChance = isIdle ? 0.95 : 0.85;
 
         if (validCols.length > 0 && Math.random() < smartChance) {
-            // 选最矮的列
+            // Choose the shortest column
             validCols.sort((a, b) => this.grid.getColumnHeight(parseInt(a)) - this.grid.getColumnHeight(parseInt(b)));
             const chosenCol = validCols[0];
             const vals = colsMap[chosenCol];
@@ -568,24 +568,24 @@ export class SpawningSystem {
         } else {
             // Fallback
             finalCol = Math.floor(Math.random() * this.grid.cols);
-            // 简单的防止死局检查略
+            // Simple deadlock prevention check (skipped)
             finalVal = Utils.randomInt(1, 9);
         }
 
-        // 安全检查
+        // Safety check
         if (this.grid.getCell(0, finalCol) !== null) {
             this.eventBus.emit('GAME_OVER');
             return;
         }
 
-        // 放置方块：先找到物理落点
+        // Place block: first find the physical landing point
         let targetRow = 0;
         while (targetRow < this.grid.rows - 1 && this.grid.getCell(targetRow + 1, finalCol) === null) {
             targetRow++;
         }
-        
-        // 我们直接设置到最终位置，让 GridView 处理动画（如果需要）
-        // 在这里我们简化为直接生成
+
+        // We set directly to the final position, letting GridView handle animation (if needed)
+        // Here we simplify to direct generation
         this.spawnAt(targetRow, finalCol, finalVal);
     }
 }`;
@@ -606,19 +606,19 @@ export class MatchSystem {
         const cell = this.grid.getCell(r, c);
         if (!cell) return;
 
-        // 取消选择
+        // Deselect
         if (this.selectedBlock && this.selectedBlock.r === r && this.selectedBlock.c === c) {
             this.deselect();
             return;
         }
 
-        // 第一次选择
+        // First selection
         if (!this.selectedBlock) {
             this.select(r, c);
             return;
         }
 
-        // 判定相邻
+        // Check adjacency
         const dr = Math.abs(this.selectedBlock.r - r);
         const dc = Math.abs(this.selectedBlock.c - c);
         
@@ -632,9 +632,9 @@ export class MatchSystem {
 
     select(r, c) {
         this.selectedBlock = {r, c};
-        // 实际上这需要通知 View 高亮，我们简单通过直接操作 DOM 或 Event
-        // 既然我们有 GridView，我们可以通过 id 查找 DOM 添加 class
-        // 但为了解耦，发个事件
+        // This should notify the View to highlight; we do it simply by directly manipulating DOM or emitting an event
+        // Since we have GridView, we can find DOM by id and add a class
+        // But for decoupling, emit an event
         const cell = this.grid.getCell(r, c);
         document.querySelector(\`[data-id="\${cell.id}"]\`).classList.add('selected');
     }
@@ -699,9 +699,9 @@ export class MatchSystem {
             // Wait for visual effect then apply gravity
             setTimeout(() => {
                 this.grid.applyGravity();
-                this.eventBus.emit('MATCH_SUCCESS_GRAVITY_DONE'); // 通知 View 重绘
-                // 这里为了简单，直接全部重绘
-                // 在 Main.js 中监听这个事件并调用 view.render()
+                this.eventBus.emit('MATCH_SUCCESS_GRAVITY_DONE'); // Notify View to redraw
+                // For simplicity, redraw everything directly
+                // Listen to this event in Main.js and call view.render()
             }, 350);
 
         } else {
@@ -726,7 +726,7 @@ export class TargetSystem {
     update(dt) {
         let needsUpdate = false;
         
-        // 倒计时逻辑
+        // Countdown logic
         for (let i = this.score.targets.length - 1; i >= 0; i--) {
             const t = this.score.targets[i];
             t.timer -= dt;
@@ -736,11 +736,11 @@ export class TargetSystem {
                 this.score.score = Math.max(0, this.score.score - 100);
                 this.score.targets.splice(i, 1);
                 needsUpdate = true;
-                // 可以 emit 一个 'TARGET_EXPIRED' 事件做特效
+                // Can emit a 'TARGET_EXPIRED' event for effects
             }
         }
 
-        // 补充目标逻辑 (带 5% 概率延迟，模拟冷却)
+        // Target replenishment logic (with 5% probability delay, simulating cooldown)
         if (this.score.targets.length < CONFIG.MAX_TARGETS) {
             if (Math.random() < 0.05) {
                 const newVal = this.generateFeasibleTarget();
@@ -781,9 +781,9 @@ export class TargetSystem {
     generateFeasibleTarget() {
         const ops = Utils.getAllPossibleSolutions(this.grid);
         
-        // 过滤已存在的目标
+        // Filter out already existing targets
         this.score.targets.forEach(t => ops.delete(t.value));
-        // 过滤太小的数
+        // Filter out too-small numbers
         [1, 2, 3].forEach(n => ops.delete(n));
 
         const candidates = Array.from(ops);
@@ -833,7 +833,7 @@ export class GridView {
 
         this.updatePosition(el, blockData.r, blockData.c);
         
-        // 简单的入场动画
+        // Simple entrance animation
         el.style.transform = \`translate(\${this.getLeft(blockData.c)}px, -60px)\`;
         requestAnimationFrame(() => {
              this.updatePosition(el, blockData.r, blockData.c);
@@ -842,11 +842,11 @@ export class GridView {
         this.container.appendChild(el);
     }
 
-    // 全量重绘 (用于重力结算后)
-    // 更好的做法是只移动受影响的 dom，但为了代码简洁，这里做 Diff 或者直接更新位置
+    // Full redraw (used after gravity settlement)
+    // A better approach would be to only move affected DOM nodes, but for simplicity we do a diff or direct position update
     render(gridData) {
-        // 更新所有现存 Block 的位置
-        // 移除不存在的 Block
+        // Update positions of all existing blocks
+        // Remove non-existing blocks
         const existingIds = new Set();
         
         // 1. Update positions
@@ -861,7 +861,7 @@ export class GridView {
                         el.dataset.row = r;
                         el.dataset.col = c;
                     } else {
-                        // 异常情况：数据有但DOM没有
+                        // Edge case: data exists but DOM element doesn't
                         this.createBlock(cell);
                     }
                 }
@@ -894,7 +894,7 @@ export class HUDView {
     constructor(containerId) {
         this.container = document.getElementById(containerId);
         
-        // 简单创建 HUD 结构
+        // Simple HUD structure creation
         this.container.innerHTML = \`
             <div class="text-left w-16 pt-2">
                 <div class="text-[10px] text-gray-400 uppercase tracking-widest">Score</div>
@@ -932,7 +932,7 @@ export class HUDView {
     }
 
     updateTargets(targets) {
-        // 重建 targets DOM (简化版)
+        // Rebuild targets DOM (simplified)
         this.targetsContainer.innerHTML = '';
         
         for (let i = 0; i < CONFIG.MAX_TARGETS; i++) {
@@ -995,14 +995,14 @@ export class FXSystem {
 
     playMatchFX(data) {
         // data.pos1, pos2
-        // 在这里创建粒子
-        // 简单起见，我们只添加 .exploding class 到原来的 DOM 上让 CSS 动画处理
-        // 但因为 DOM 可能马上被重力移动，最好是新建独立的粒子 DOM
+        // Create particles here
+        // For simplicity, we only add the .exploding class to the original DOM for CSS animation
+        // But since the DOM may be moved by gravity immediately, it's better to create independent particle DOM elements
     }
 }`;
 
 
-// === 文件结构映射 ===
+// === File structure mapping ===
 const fileStructure = {
     'index.html': FILE_INDEX_HTML,
     'css/style.css': FILE_STYLE_CSS,
@@ -1026,14 +1026,14 @@ const fileStructure = {
     'src/view/FX.js': FILE_VIEW_FX_JS,
 };
 
-// === 脚本执行 ===
+// === Script execution ===
 
-console.log(`🚀 开始初始化项目: \${ROOT_DIR}...`);
+console.log(`🚀 Initializing project: \${ROOT_DIR}...`);
 
 if (!fs.existsSync(ROOT_DIR)) {
     fs.mkdirSync(ROOT_DIR);
 } else {
-    console.log(`⚠️ 目录 \${ROOT_DIR} 已存在，将在其中创建/覆盖文件...`);
+    console.log(`⚠️ Directory \${ROOT_DIR} already exists, creating/overwriting files...`);
 }
 
 Object.entries(fileStructure).forEach(([filePath, content]) => {
@@ -1049,6 +1049,6 @@ Object.entries(fileStructure).forEach(([filePath, content]) => {
 });
 
 console.log(`
-🎉 逻辑填充完成！
-📂 位置: ./\${ROOT_DIR}
+🎉 Logic fill complete!
+📂 Location: ./\${ROOT_DIR}
 `);

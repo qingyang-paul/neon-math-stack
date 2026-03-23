@@ -16,8 +16,8 @@ export class FXSystem {
 
     playMatchFX(data) {
         // data.pos1, pos2
-        // 在这里创建粒子
-        // 简单起见，我们只添加 .exploding class 到原来的 DOM 上让 CSS 动画处理
-        // 但因为 DOM 可能马上被重力移动，最好是新建独立的粒子 DOM
+        // Create particles here
+        // For simplicity, we only add the .exploding class to the original DOM for CSS animation
+        // But since the DOM may be moved by gravity immediately, it's better to create independent particle DOM elements
     }
 }

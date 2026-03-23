@@ -6,7 +6,7 @@ export class InputManager {
     }
 
     bindEvents() {
-        // 使用事件委托
+        // Use event delegation
         this.container.addEventListener('click', (e) => {
             const block = e.target.closest('.block');
             if (block && block.dataset.row && block.dataset.col) {
