@@ -7,14 +7,14 @@ export const Utils = {
         return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
     },
 
-    // [保留] 简单的集合返回，用于快速检查（如果其他地方用到）
+    // [Kept] Simple set return for quick checks (used elsewhere)
     getAllPossibleSolutions(gridData) {
         const map = this.analyzeBoardSolutions(gridData);
         return new Set(map.keys());
     },
 
-    // [新增] 深度分析：返回 Map<结果数值, Array<[id1, id2]>>
-    // 让我们知道每个结果可以通过哪些方块组合得到
+    // [Added] Deep analysis: returns Map<result value, Array<[id1, id2]>>
+    // Tells us which block combinations can produce each result
     analyzeBoardSolutions(gridData) {
         const solutions = new Map(); // value -> [[id1, id2], [id3, id4]...]
 
@@ -51,7 +51,7 @@ export const Utils = {
         return solutions;
     },
 
-    // 计算某个数值和基准值能组成的解
+    // Calculate the solutions that a value and a base value can form
     getSolutionValues(target, baseVal) {
         const solutions = []; 
         let x = target - baseVal;

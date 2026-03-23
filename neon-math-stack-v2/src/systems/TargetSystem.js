@@ -11,7 +11,7 @@ export class TargetSystem {
     update(dt) {
         let needsUpdate = false;
         
-        // 倒计时逻辑
+        // Countdown logic
         for (let i = this.score.targets.length - 1; i >= 0; i--) {
             const t = this.score.targets[i];
             t.timer -= dt;
@@ -21,11 +21,11 @@ export class TargetSystem {
                 this.score.score = Math.max(0, this.score.score - 100);
                 this.score.targets.splice(i, 1);
                 needsUpdate = true;
-                // 可以 emit 一个 'TARGET_EXPIRED' 事件做特效
+                // Can emit a 'TARGET_EXPIRED' event for effects
             }
         }
 
-        // 补充目标逻辑 (带 5% 概率延迟，模拟冷却)
+        // Target replenishment logic (with 5% probability delay, simulating cooldown)
         if (this.score.targets.length < CONFIG.MAX_TARGETS) {
             if (Math.random() < 0.05) {
                 const newVal = this.generateFeasibleTarget();
@@ -63,36 +63,36 @@ export class TargetSystem {
         this.eventBus.emit('TARGETS_UPDATED');
     }
 
-    // [核心修改] 智能目标生成：避免资源冲突
+    // [Core change] Smart target generation: avoid resource conflicts
     generateFeasibleTarget() {
-        // 1. 获取全图解法详细映射 Map<Result, Array<[id1, id2]>>
+        // 1. Get full board solution detailed map: Map<Result, Array<[id1, id2]>>
         const solMap = Utils.analyzeBoardSolutions(this.grid);
-        
-        // 2. 标记“关键资源” (Critical Resources)
-        // 如果现有的某个目标，在当前盘面上只剩 1 种解法，
-        // 那么构成这唯一解法的两个方块就是“关键资源”，绝对不能被新目标抢走。
+
+        // 2. Mark “critical resources”
+        // If an existing target has only 1 solution left on the current board,
+        // then the two blocks making up that unique solution are “critical resources” that cannot be used by new targets.
         const criticalIds = new Set();
-        
+
         this.score.targets.forEach(t => {
             const pairs = solMap.get(t.value);
-            // 注意：如果 pairs 不存在，说明该目标当前已暂时无解（等待掉落），不计入冲突
+            // Note: if pairs don't exist, the target currently has no solution (waiting for spawn), skip conflict check
             if (pairs && pairs.length === 1) {
                 criticalIds.add(pairs[0][0]);
                 criticalIds.add(pairs[0][1]);
             }
         });
 
-        // 3. 筛选候选目标
+        // 3. Filter candidate targets
         const validCandidates = [];
 
         for (const [val, pairs] of solMap.entries()) {
-            // 3.1 过滤掉已存在的目标 (避免重复)
+            // 3.1 Filter out already existing targets (avoid duplicates)
             if (this.score.targets.some(t => t.value === val)) continue;
-            // 3.2 过滤掉太小的数字 (保留难度)
+            // 3.2 Filter out too-small numbers (maintain difficulty)
             if (val <= 3) continue;
 
-            // 3.3 [关键] 检查该数字是否有“安全解法”
-            // 安全解法 = 不需要使用任何 criticalIds 就能凑出来的解法
+            // 3.3 [Key] Check if this number has a “safe solution”
+            // Safe solution = a solution that doesn't require any criticalIds
             const hasSafeSolution = pairs.some(pair => {
                 return !criticalIds.has(pair[0]) && !criticalIds.has(pair[1]);
             });
@@ -102,20 +102,20 @@ export class TargetSystem {
             }
         }
 
-        // 4. 决策
+        // 4. Decision
         if (validCandidates.length > 0) {
-            // 优先从安全候选里选
+            // Prioritize selecting from safe candidates
             return validCandidates[Utils.randomInt(0, validCandidates.length - 1)];
         }
-        
-        // Fallback 1: 盘面非常拥挤，没有安全候选。
-        // 只能允许冲突（总比不生成好），从所有可行解里选一个未重复的。
+
+        // Fallback 1: board is very crowded, no safe candidates.
+        // Must allow conflicts (better than not generating), pick a non-duplicate from all feasible solutions.
         const allCandidates = Array.from(solMap.keys()).filter(v => v > 3 && !this.score.targets.some(t => t.value === v));
         if (allCandidates.length > 0) {
              return allCandidates[Utils.randomInt(0, allCandidates.length - 1)];
         }
 
-        // Fallback 2: 实在没辙了 (极罕见)，随机生成
+        // Fallback 2: truly stuck (very rare), generate randomly
         return Utils.randomInt(1, 9) + Utils.randomInt(1, 9);
     }
 }

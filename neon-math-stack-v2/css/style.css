@@ -1,4 +1,4 @@
-/* 全局样式与自定义动画 */
+/* Global styles and custom animations */
 body {
     font-family: 'Roboto Mono', monospace;
     touch-action: none;
@@ -25,16 +25,16 @@ body.critical-state {
 
 .block {
     position: absolute;
-    /* [修改] 切回 Flex 布局：水平垂直居中的最稳健方案 */
+    /* [Changed] Switch back to Flex layout: the most robust approach for horizontal and vertical centering */
     display: flex;
-    justify-content: center; /* 水平绝对居中 */
-    align-items: center;     /* 垂直绝对居中 */
-    
-    /* [关键] 视觉光学补偿：Orbitron 字体字形偏高，即使 Flex 居中了视觉上还是偏上。
-       保留这个内边距，把文字视觉重心“压”到正中间 */
-    padding-top: 4px; 
-    
-    /* 重置行高，避免干扰 Flex 计算 */
+    justify-content: center; /* Absolute horizontal centering */
+    align-items: center;     /* Absolute vertical centering */
+
+    /* [Key] Visual optical compensation: Orbitron font glyphs skew high visually even when Flex-centered.
+       Keep this padding to push the text's visual center of gravity to the true center */
+    padding-top: 4px;
+
+    /* Reset line-height to avoid interfering with Flex calculations */
     line-height: normal;
     
     font-family: 'Orbitron', sans-serif;

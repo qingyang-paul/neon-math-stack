@@ -35,7 +35,7 @@ export class GridView {
 
         this.updatePosition(el, blockData.r, blockData.c);
         
-        // 简单的入场动画
+        // Simple entrance animation
         el.style.transform = `translate(${this.getLeft(blockData.c)}px, -60px)`;
         requestAnimationFrame(() => {
              this.updatePosition(el, blockData.r, blockData.c);
@@ -44,11 +44,11 @@ export class GridView {
         this.container.appendChild(el);
     }
 
-    // 全量重绘 (用于重力结算后)
-    // 更好的做法是只移动受影响的 dom，但为了代码简洁，这里做 Diff 或者直接更新位置
+    // Full redraw (used after gravity settlement)
+    // A better approach would be to only move affected DOM nodes, but for simplicity we do a diff or direct position update
     render(gridData) {
-        // 更新所有现存 Block 的位置
-        // 移除不存在的 Block
+        // Update positions of all existing blocks
+        // Remove non-existing blocks
         const existingIds = new Set();
         
         // 1. Update positions
@@ -63,7 +63,7 @@ export class GridView {
                         el.dataset.row = r;
                         el.dataset.col = c;
                     } else {
-                        // 异常情况：数据有但DOM没有
+                        // Edge case: data exists but DOM element doesn't
                         this.createBlock(cell);
                     }
                 }

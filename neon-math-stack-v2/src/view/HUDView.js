@@ -4,7 +4,7 @@ export class HUDView {
     constructor(containerId) {
         this.container = document.getElementById(containerId);
         
-        // 简单创建 HUD 结构
+        // Simple HUD structure creation
         this.container.innerHTML = `
             <div class="text-left w-16 pt-2">
                 <div class="text-[10px] text-gray-400 uppercase tracking-widest">Score</div>
@@ -42,7 +42,7 @@ export class HUDView {
     }
 
     updateTargets(targets) {
-        // 重建 targets DOM (简化版)
+        // Rebuild targets DOM (simplified)
         this.targetsContainer.innerHTML = '';
         
         for (let i = 0; i < CONFIG.MAX_TARGETS; i++) {

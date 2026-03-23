@@ -1,15 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 
-// 项目根目录名称
+// Project root directory name
 const ROOT_DIR = 'neon-math-stack-v2';
 
-// 文件结构定义
-// key 是文件路径，value 是文件的初始内容
+// File structure definition
+// key is the file path, value is the initial file content
 const fileStructure = {
-    // === 根目录 ===
+    // === Root directory ===
     'index.html': `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,33 +19,33 @@ const fileStructure = {
 </head>
 <body class="bg-gray-900 text-white overflow-hidden">
     <div id="app">
-        <!-- 游戏容器 -->
+        <!-- Game container -->
         <div id="hud-layer"></div>
         <div id="game-layer"></div>
         <div id="fx-layer"></div>
     </div>
     
-    <!-- 入口文件 -->
+    <!-- Entry file -->
     <script type="module" src="./src/main.js"></script>
 </body>
 </html>`,
 
-    'css/style.css': `/* 全局样式与自定义动画 */
+    'css/style.css': `/* Global styles and custom animations */
 body {
     font-family: 'Roboto Mono', monospace;
     touch-action: none;
 }
-/* 在这里添加您的霓虹特效样式 */
+/* Add your neon effect styles here */
 `,
 
-    // === 源代码 - 入口与配置 ===
+    // === Source code - entry point and configuration ===
     'src/main.js': `import { GameLoop } from './core/GameLoop.js';
 import { GridData } from './state/GridData.js';
 import { GridView } from './view/GridView.js';
 
 /**
- * 游戏入口文件
- * 负责初始化各个模块并启动游戏循环
+ * Game entry file
+ * Responsible for initializing all modules and starting the game loop
  */
 class Game {
     constructor() {
@@ -54,10 +54,10 @@ class Game {
 
     init() {
         console.log("Neon Math Stack System Initializing...");
-        // 1. 初始化数据层
-        // 2. 初始化视图层
-        // 3. 初始化输入监听
-        // 4. 启动循环
+        // 1. Initialize data layer
+        // 2. Initialize view layer
+        // 3. Initialize input listeners
+        // 4. Start loop
     }
 }
 
@@ -65,7 +65,7 @@ new Game();
 `,
 
     'src/config.js': `/**
- * 游戏常量配置
+ * Game constant configuration
  */
 export const CONFIG = {
     COLS: 6,
@@ -82,24 +82,24 @@ export const CONFIG = {
 `,
 
     'src/utils.js': `/**
- * 通用工具函数
+ * General utility functions
  */
 export const Utils = {
     randomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     },
-    
-    // 生成唯一ID
+
+    // Generate unique ID
     generateId() {
         return Date.now().toString(36) + Math.random().toString(36).substr(2);
     }
 };
 `,
 
-    // === 核心引擎 ===
+    // === Core engine ===
     'src/core/GameLoop.js': `/**
- * 游戏主循环
- * 负责计算 DeltaTime 并驱动各个 System
+ * Main game loop
+ * Responsible for calculating DeltaTime and driving each System
  */
 export class GameLoop {
     constructor(updateFn) {
@@ -127,8 +127,8 @@ export class GameLoop {
 `,
 
     'src/core/Input.js': `/**
- * 输入管理器
- * 处理点击、触摸事件，并转换为游戏坐标
+ * Input manager
+ * Handles click/touch events and converts them to game coordinates
  */
 export class InputManager {
     constructor(gridElement) {
@@ -143,8 +143,8 @@ export class InputManager {
 `,
 
     'src/core/EventBus.js': `/**
- * 简单的事件总线 (Pub/Sub)
- * 用于解耦逻辑层和视图层
+ * Simple event bus (Pub/Sub)
+ * Used to decouple the logic layer from the view layer
  */
 export class EventBus {
     constructor() {
@@ -164,10 +164,10 @@ export class EventBus {
 }
 `,
 
-    // === 数据层 (Model) ===
+    // === Data layer (Model) ===
     'src/state/GridData.js': `/**
- * 网格数据模型
- * 纯数据，不包含 DOM
+ * Grid data model
+ * Pure data, no DOM
  */
 export class GridData {
     constructor(rows, cols) {
@@ -185,7 +185,7 @@ export class GridData {
         this.grid[r][c] = value;
     }
     
-    // 移除空洞，处理重力数据
+    // Remove holes, handle gravity data
     applyGravityLogic() {
         // ...
     }
@@ -193,8 +193,8 @@ export class GridData {
 `,
 
     'src/state/ScoreData.js': `/**
- * 全局游戏状态
- * 分数、目标列表、游戏状态
+ * Global game state
+ * Score, target list, game state
  */
 export class ScoreData {
     constructor() {
@@ -209,10 +209,10 @@ export class ScoreData {
 }
 `,
 
-    // === 逻辑层 (Systems) ===
+    // === Logic layer (Systems) ===
     'src/systems/SpawningSystem.js': `/**
- * 掉落生成系统
- * 包含：智能发牌算法、空列检测、高度均衡
+ * Block spawning system
+ * Contains: smart spawning algorithm, empty column detection, height balancing
  */
 export class SpawningSystem {
     constructor(gridData, scoreData) {
@@ -221,18 +221,18 @@ export class SpawningSystem {
     }
 
     update(dt) {
-        // 检查是否需要生成新方块
+        // Check if a new block needs to be spawned
     }
 
     spawn() {
-        // 执行智能掉落逻辑
+        // Execute smart spawning logic
     }
 }
 `,
 
     'src/systems/MatchSystem.js': `/**
- * 匹配与消除系统
- * 包含：加减乘除运算判定、消除检查
+ * Match and clear system
+ * Contains: arithmetic operation checks, clear validation
  */
 export class MatchSystem {
     constructor(gridData, scoreData) {
@@ -240,7 +240,7 @@ export class MatchSystem {
         this.score = scoreData;
     }
 
-    // 尝试匹配两个坐标
+    // Attempt to match two coordinates
     attemptMatch(pos1, pos2) {
         // ...
         return isMatched;
@@ -249,8 +249,8 @@ export class MatchSystem {
 `,
 
     'src/systems/TargetSystem.js': `/**
- * 目标管理系统
- * 包含：目标倒计时更新、必解性校验算法
+ * Target management system
+ * Contains: target countdown updates, solvability validation algorithm
  */
 export class TargetSystem {
     constructor(gridData, scoreData) {
@@ -259,21 +259,21 @@ export class TargetSystem {
     }
 
     update(dt) {
-        // 更新所有目标的 timers
-        // 移除过期目标
+        // Update timers for all targets
+        // Remove expired targets
     }
 
-    // 核心算法：全图扫描生成可行解
+    // Core algorithm: scan full board to generate feasible solutions
     generateFeasibleTarget() {
         // ...
     }
 }
 `,
 
-    // === 视图层 (View) ===
+    // === View layer (View) ===
     'src/view/GridView.js': `/**
- * 网格渲染器
- * 负责方块的 DOM 创建、更新位置
+ * Grid renderer
+ * Responsible for block DOM creation and position updates
  */
 export class GridView {
     constructor(containerId) {
@@ -282,7 +282,7 @@ export class GridView {
     }
 
     render(gridData) {
-        // 根据数据 diff 更新 DOM
+        // Update DOM based on data diff
     }
     
     createBlock(blockData) {
@@ -292,8 +292,8 @@ export class GridView {
 `,
 
     'src/view/HUDView.js': `/**
- * 界面渲染器 (Head-Up Display)
- * 分数、目标栏、进度条
+ * UI renderer (Head-Up Display)
+ * Score, target bar, progress bar
  */
 export class HUDView {
     updateScore(score) {
@@ -301,14 +301,14 @@ export class HUDView {
     }
 
     updateTargets(targets) {
-        // 渲染 5 个目标槽位和倒计时条
+        // Render 5 target slots and countdown bars
     }
 }
 `,
 
     'src/view/FX.js': `/**
- * 特效系统
- * 粒子爆炸、屏幕震动、浮动文字
+ * Effects system
+ * Particle explosions, screen shake, floating text
  */
 export class FXSystem {
     playExplosion(x, y, color) {
@@ -325,43 +325,43 @@ export class FXSystem {
 }
 `,
     
-    // 资源目录占位
+    // Asset directory placeholder
     'assets/.gitkeep': ''
 };
 
-// === 脚本执行逻辑 ===
+// === Script execution logic ===
 
-console.log(`🚀 开始初始化项目: ${ROOT_DIR}...`);
+console.log(`🚀 Initializing project: ${ROOT_DIR}...`);
 
-// 1. 创建根目录
+// 1. Create root directory
 if (!fs.existsSync(ROOT_DIR)) {
     fs.mkdirSync(ROOT_DIR);
 } else {
-    console.log(`⚠️ 目录 ${ROOT_DIR} 已存在，将在其中创建/覆盖文件...`);
+    console.log(`⚠️ Directory ${ROOT_DIR} already exists, creating/overwriting files...`);
 }
 
-// 2. 遍历并创建文件
+// 2. Iterate and create files
 Object.entries(fileStructure).forEach(([filePath, content]) => {
     const fullPath = path.join(ROOT_DIR, filePath);
     const dirName = path.dirname(fullPath);
 
-    // 确保文件夹存在
+    // Ensure directory exists
     if (!fs.existsSync(dirName)) {
         fs.mkdirSync(dirName, { recursive: true });
     }
 
-    // 写入文件
+    // Write file
     fs.writeFileSync(fullPath, content);
     console.log(`✅ Created: ${filePath}`);
 });
 
 console.log(`
-🎉 项目结构初始化完成！
+🎉 Project structure initialized!
 ---------------------------------------
-📂 位置: ./${ROOT_DIR}
-👉 下一步:
+📂 Location: ./${ROOT_DIR}
+👉 Next steps:
    1. cd ${ROOT_DIR}
-   2. 启动一个本地服务器 (如 Live Server)
-   3. 开始将逻辑迁移到各个模块中
+   2. Start a local server (e.g. Live Server)
+   3. Begin migrating logic into each module
 ---------------------------------------
 `);

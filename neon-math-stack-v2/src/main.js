@@ -58,15 +58,15 @@ class Game {
             // Logic handled in system, this is mostly for FX
             this.fxSystem.playMatchFX(data);
             this.hudView.updateScore(this.scoreData.score);
-            // 注意：此时重力还没应用，不要在这里彻底重绘，只做特效
+            // Note: gravity hasn't been applied yet here; don't do a full redraw, only handle effects
         });
         
-        // >>>>> [在此处添加修复代码] <<<<<
-        // 监听重力结算完成事件，此时数据层已更新，必须同步视图层
+        // >>>>> [Add fix code here] <<<<<
+        // Listen for the gravity-settled event; data layer is now updated, view must be synced
         this.eventBus.on('MATCH_SUCCESS_GRAVITY_DONE', () => {
             this.gridView.render(this.gridData);
         });
-        // >>>>> [结束添加] <<<<<
+        // >>>>> [End addition] <<<<<
         
         this.eventBus.on('MATCH_FAIL', (data) => {
              this.fxSystem.shakeBlock(data.element);
